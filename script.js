@@ -1,7 +1,9 @@
 document.documentElement.classList.add('js');
 
 (function () {
-    var links = document.querySelectorAll('header nav a');
+    var header = document.querySelector('header');
+    var pengumuman = header.querySelector('.pengumuman');
+    var links = document.querySelectorAll('header a[href^="#"]');
     var sections = document.querySelectorAll('main section[id]');
     var topBtn = document.querySelector('.ke-atas');
 
@@ -14,7 +16,7 @@ document.documentElement.classList.add('js');
                     var aktif = a.getAttribute('href') === '#' + e.target.id;
                     if (aktif) {
                         a.setAttribute('aria-current', 'true');
-                        a.scrollIntoView({ inline: 'center', block: 'nearest' });
+                        if (a.closest('nav')) a.scrollIntoView({ inline: 'center', block: 'nearest' });
                     } else {
                         a.removeAttribute('aria-current');
                     }
@@ -34,10 +36,33 @@ document.documentElement.classList.add('js');
         });
     }
 
-    // Tombol kembali ke atas
-    window.addEventListener('scroll', function () {
+    // Tinggi navbar (saat pengumuman terbuka) dipakai agar hero pas satu layar
+    function ukurHeader() {
+        var tinggi = header.offsetHeight;
+        if (pengumuman) tinggi += pengumuman.scrollHeight - pengumuman.offsetHeight;
+        document.documentElement.style.setProperty('--header-h', tinggi + 'px');
+    }
+    ukurHeader();
+    window.addEventListener('load', ukurHeader);
+    window.addEventListener('resize', ukurHeader);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ukurHeader);
+
+    // Tutup pengumuman
+    var tutup = header.querySelector('.tutup');
+    if (tutup) {
+        tutup.addEventListener('click', function () {
+            header.classList.add('pengumuman-tutup');
+            ukurHeader();
+        });
+    }
+
+    // Navbar ringkas + tombol kembali ke atas saat di-scroll
+    function saatScroll() {
+        header.classList.toggle('ringkas', window.scrollY > 40);
         topBtn.classList.toggle('tampil', window.scrollY > 600);
-    }, { passive: true });
+    }
+    window.addEventListener('scroll', saatScroll, { passive: true });
+    saatScroll();
 
     // Tab sumber hukum
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-list [role="tab"]'));
